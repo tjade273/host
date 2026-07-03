@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="Stylized waveform">
+  <g fill="#8b2e12" opacity="0.85">
+    <rect x="10"  y="70" width="8" height="20" rx="4"/>
+    <rect x="26"  y="60" width="8" height="40" rx="4"/>
+    <rect x="42"  y="45" width="8" height="70" rx="4"/>
+    <rect x="58"  y="30" width="8" height="100" rx="4"/>
+    <rect x="74"  y="50" width="8" height="60" rx="4"/>
+    <rect x="90"  y="65" width="8" height="30" rx="4"/>
+    <rect x="106" y="40" width="8" height="80" rx="4"/>
+    <rect x="122" y="20" width="8" height="120" rx="4"/>
+    <rect x="138" y="35" width="8" height="90" rx="4"/>
+    <rect x="154" y="55" width="8" height="50" rx="4"/>
+    <rect x="170" y="68" width="8" height="24" rx="4"/>
+    <rect x="186" y="58" width="8" height="44" rx="4"/>
+    <rect x="202" y="42" width="8" height="76" rx="4"/>
+    <rect x="218" y="25" width="8" height="110" rx="4"/>
+    <rect x="234" y="48" width="8" height="64" rx="4"/>
+    <rect x="250" y="62" width="8" height="36" rx="4"/>
+    <rect x="266" y="72" width="8" height="16" rx="4"/>
+    <rect x="282" y="55" width="8" height="50" rx="4"/>
+    <rect x="298" y="38" width="8" height="84" rx="4"/>
+    <rect x="314" y="15" width="8" height="130" rx="4"/>
+    <rect x="330" y="38" width="8" height="84" rx="4"/>
+    <rect x="346" y="55" width="8" height="50" rx="4"/>
+    <rect x="362" y="72" width="8" height="16" rx="4"/>
+    <rect x="378" y="62" width="8" height="36" rx="4"/>
+    <rect x="394" y="48" width="8" height="64" rx="4"/>
+    <rect x="410" y="25" width="8" height="110" rx="4"/>
+    <rect x="426" y="42" width="8" height="76" rx="4"/>
+    <rect x="442" y="58" width="8" height="44" rx="4"/>
+    <rect x="458" y="68" width="8" height="24" rx="4"/>
+    <rect x="474" y="55" width="8" height="50" rx="4"/>
+    <rect x="490" y="35" width="8" height="90" rx="4"/>
+    <rect x="506" y="20" width="8" height="120" rx="4"/>
+    <rect x="522" y="40" width="8" height="80" rx="4"/>
+    <rect x="538" y="65" width="8" height="30" rx="4"/>
+    <rect x="554" y="50" width="8" height="60" rx="4"/>
+    <rect x="570" y="30" width="8" height="100" rx="4"/>
+    <rect x="586" y="45" width="8" height="70" rx="4"/>
+    <rect x="602" y="60" width="8" height="40" rx="4"/>
+    <rect x="618" y="70" width="8" height="20" rx="4"/>
+  </g>
+</svg>
