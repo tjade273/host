@@ -1,0 +1,2 @@
+# host
+Static blog generator
