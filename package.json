@@ -4,14 +4,14 @@
   "description": "Static long-form article generator with hybrid sidenotes, build-time KaTeX, and Shiki highlighting",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "bun": ">=1.1"
   },
   "bin": {
     "host": "./bin/host.js"
   },
   "scripts": {
-    "build": "node bin/host.js build",
-    "dev": "node bin/host.js serve"
+    "build": "bun bin/host.js build",
+    "dev": "bun bin/host.js serve"
   },
   "dependencies": {
     "@shikijs/rehype": "^4.3.0",

@@ -17,12 +17,12 @@ HTML and CSS with zero required client JavaScript.
 ## Usage
 
 ```sh
-npm install
-npm run build          # content/ → dist/
-npm run dev            # build, serve at :3000, rebuild + reload on change
+bun install
+bun run build          # content/ → dist/
+bun run dev            # build, serve at :3000, rebuild + reload on change
 ```
 
-Or directly: `node bin/host.js build|serve [--content <dir>] [--out <dir>] [--port <n>]`.
+Or directly: `bun bin/host.js build|serve [--content <dir>] [--out <dir>] [--port <n>]`.
 
 ## Writing
 
@@ -101,5 +101,5 @@ src/pipeline.js                unified pipeline: remark-parse → gfm → math �
 src/plugins/rehype-sidenotes.js  footnotes → margin/expandable notes
 src/plugins/rehype-figures.js    lone images → figure/figcaption
 src/build.js  src/assets.js    orchestration and asset copying
-src/serve.js                   dev server (node:http + SSE live reload)
+src/serve.js                   dev server (Bun.serve + SSE live reload)
 ```

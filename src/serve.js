@@ -1,4 +1,3 @@
-import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import chokidar from 'chokidar';
@@ -24,57 +23,87 @@ const TYPES = {
 const RELOAD_SNIPPET =
   `<script>new EventSource('/__reload').onmessage=()=>location.reload()</script>`;
 
+const encoder = new TextEncoder();
+
+// Push an SSE frame to one client, dropping it if the connection is gone.
+function send(clients, controller, text) {
+  try {
+    controller.enqueue(encoder.encode(text));
+  } catch {
+    clients.delete(controller);
+  }
+}
+
 export async function serve(opts) {
   const { outDir, contentDir, themeDir, port } = opts;
   await build(opts);
 
   const clients = new Set();
 
-  const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://localhost');
+  const server = Bun.serve({
+    port,
+    // The live-reload SSE stream is held open indefinitely; Bun's default
+    // 10s idle timeout would otherwise close it (and every keep-alive conn).
+    idleTimeout: 0,
+    async fetch(req) {
+      const url = new URL(req.url);
 
-    if (url.pathname === '/__reload') {
-      res.writeHead(200, {
-        'content-type': 'text/event-stream',
-        'cache-control': 'no-store',
-        connection: 'keep-alive',
-      });
-      res.write(': connected\n\n');
-      clients.add(res);
-      req.on('close', () => clients.delete(res));
-      return;
-    }
+      if (url.pathname === '/__reload') {
+        let controller;
+        const stream = new ReadableStream({
+          start(c) {
+            controller = c;
+            c.enqueue(encoder.encode(': connected\n\n'));
+            clients.add(c);
+          },
+          cancel() {
+            clients.delete(controller);
+          },
+        });
+        return new Response(stream, {
+          headers: {
+            'content-type': 'text/event-stream',
+            'cache-control': 'no-store',
+            connection: 'keep-alive',
+          },
+        });
+      }
 
-    let filePath = path.join(outDir, decodeURIComponent(url.pathname));
-    if (!filePath.startsWith(outDir)) {
-      res.writeHead(403).end('Forbidden');
-      return;
-    }
-    try {
+      let filePath = path.join(outDir, decodeURIComponent(url.pathname));
+      if (!filePath.startsWith(outDir)) {
+        return new Response('Forbidden', { status: 403 });
+      }
+
       const stat = await fs.stat(filePath).catch(() => null);
       if (stat?.isDirectory()) filePath = path.join(filePath, 'index.html');
-      let body = await fs.readFile(filePath);
+      const file = Bun.file(filePath);
+      if (!(await file.exists())) {
+        return new Response(
+          `<!doctype html><meta charset="utf-8"><title>404</title><p>Not found: ${url.pathname}${RELOAD_SNIPPET}`,
+          { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } },
+        );
+      }
+
       const ext = path.extname(filePath);
       // The live-reload script is injected at serve time only — built files
       // in dist/ stay clean.
       if (ext === '.html') {
-        body = Buffer.from(
-          body.toString('utf8').replace('</body>', `${RELOAD_SNIPPET}\n</body>`),
-        );
+        const body = (await file.text()).replace('</body>', `${RELOAD_SNIPPET}\n</body>`);
+        return new Response(body, {
+          headers: { 'content-type': TYPES[ext], 'cache-control': 'no-store' },
+        });
       }
-      res.writeHead(200, {
-        'content-type': TYPES[ext] ?? 'application/octet-stream',
-        'cache-control': 'no-store',
+      return new Response(file, {
+        headers: {
+          'content-type': TYPES[ext] ?? 'application/octet-stream',
+          'cache-control': 'no-store',
+        },
       });
-      res.end(body);
-    } catch {
-      res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(`<!doctype html><meta charset="utf-8"><title>404</title><p>Not found: ${url.pathname}${RELOAD_SNIPPET}`);
-    }
+    },
   });
 
   const heartbeat = setInterval(() => {
-    for (const res of clients) res.write(': ping\n\n');
+    for (const c of clients) send(clients, c, ': ping\n\n');
   }, 30_000);
   heartbeat.unref();
 
@@ -92,7 +121,7 @@ export async function serve(opts) {
     building = true;
     try {
       await build(opts);
-      for (const res of clients) res.write('data: reload\n\n');
+      for (const c of clients) send(clients, c, 'data: reload\n\n');
     } catch (err) {
       console.error(err);
     } finally {
@@ -112,8 +141,6 @@ export async function serve(opts) {
       timer = setTimeout(rebuild, 100);
     });
 
-  server.listen(port, () => {
-    console.log(`\nServing ${path.relative(process.cwd(), outDir) || '.'}/ at http://localhost:${port}/ (live reload on)\n`);
-  });
+  console.log(`\nServing ${path.relative(process.cwd(), outDir) || '.'}/ at http://localhost:${server.port}/ (live reload on)\n`);
   return server;
 }
