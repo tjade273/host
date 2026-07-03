@@ -1,0 +1,158 @@
+/* Hybrid sidenotes.
+   Narrow screens (default): notes are hidden; clicking the numbered marker
+   checks a visually-hidden checkbox and the note expands *in place*, breaking
+   the line at the marker (Atlantic "Host" behavior). Pure CSS — works with
+   JS disabled.
+   Wide screens (>=72rem): notes are always visible, floated into the right
+   margin gutter beside their marker (gwern/Tufte behavior). */
+
+/* Visually hidden but still focusable — keyboard users can Tab + Space. */
+.sn-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sn-label {
+  cursor: pointer;
+}
+
+.sn-ref {
+  color: var(--accent);
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.72em;
+  padding-inline: 0.12em;
+  line-height: 0;
+}
+
+.sn-label:hover .sn-ref {
+  text-decoration: underline;
+}
+
+/* Focus affordance on the marker while its (visually hidden) checkbox has
+   keyboard focus. */
+.sn-label:has(+ .sn-toggle:focus-visible) .sn-ref {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.sidenote .sn-number {
+  color: var(--accent);
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+  margin-right: 0.15em;
+}
+
+/* ---------- narrow screens (default): tap to expand inline ---------- */
+.sidenote {
+  display: none;
+}
+
+.sn-toggle:checked + .sidenote {
+  display: block;
+  margin: 0.8rem 0;
+  padding: 0.65rem 0.95rem;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--note-bg);
+  font-size: 0.88em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Open marker gets a filled treatment so it's clear what to tap to close. */
+.sn-label:has(+ .sn-toggle:checked) .sn-ref {
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: 3px;
+}
+
+/* ---------- wide screens: always-visible margin notes ---------- */
+@media (min-width: 72rem) {
+  .sidenote,
+  .sn-toggle:checked + .sidenote {
+    display: block;
+    float: right;
+    clear: right;
+    width: var(--sn-width);
+    margin: 0.15rem calc(-1 * var(--sn-col)) 1rem 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.8em;
+    line-height: 1.45;
+    text-align: left;
+    overflow-wrap: break-word;
+  }
+
+  /* Marker is inert on wide screens — the note is already visible. */
+  .sn-label {
+    pointer-events: none;
+  }
+
+  /* Hover pairing (set by enhance.js). */
+  .sidenote.sn-hot,
+  .sn-label.sn-hot .sn-ref {
+    color: var(--accent);
+  }
+
+  .sidenote.sn-hot .sn-number {
+    text-decoration: underline;
+  }
+}
+
+/* ---------- demoted block content inside notes ---------- */
+.sn-p {
+  display: block;
+  margin-top: 0.55em;
+}
+
+/* The first paragraph of a note is unwrapped to run inline after the number,
+   so every .sn-p that exists is a later paragraph and keeps its top margin. */
+
+.sn-pre {
+  display: block;
+  margin: 0.55em 0;
+  padding: 0.55em 0.75em;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  white-space: pre;
+  overflow-x: auto;
+  line-height: 1.45;
+  font-size: 0.95em;
+}
+
+.sn-list {
+  display: block;
+  padding-left: 1.2em;
+  margin: 0.4em 0;
+}
+
+.sn-li {
+  display: list-item;
+  list-style-type: disc;
+}
+
+.sn-list-ordered > .sn-li {
+  list-style-type: decimal;
+}
+
+.sn-quote {
+  display: block;
+  margin: 0.5em 0;
+  padding-left: 0.8em;
+  border-left: 2px solid var(--rule);
+  font-style: italic;
+}
+
+.sn-block {
+  display: block;
+  margin: 0.5em 0;
+}
